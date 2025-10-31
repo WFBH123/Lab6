@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lab 6</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f2f2;
+      margin: 30px;
+      text-align: center;
+    }
+    button {
+      margin: 5px;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      background-color: #0078d7;
+      color: white;
+      font-size: 16px;
+    }
+    button:hover {
+      background-color: #005fa3;
+    }
+    #comments {
+      margin-top: 20px;
+      background: white;
+      padding: 15px;
+      border-radius: 10px;
+      width: 50%;
+      margin-left: auto;
+      margin-right: auto;
+      text-align: left;
+    }
+    input[type="text"] {
+      padding: 8px;
+      width: 250px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+  </style>
+</head>
+<body>
+  <h1>Lab 6</h1>
+
+  <div>
+    <button id="likeBtn">👍 Like</button>
+    <span id="likeCount">0</span>
+    <button id="dislikeBtn">👎 Dislike</button>
+    <span id="dislikeCount">0</span>
+  </div>
+
+  <div style="margin-top: 20px;">
+    <input type="text" id="commentInput" placeholder="Write your comment..." />
+    <button id="submitComment">Submit Comment</button>
+  </div>
+
+  <div id="comments">
+    <h3>Comments:</h3>
+    <ul id="commentList"></ul>
+  </div>
+
+  <button id="resetBtn" style="margin-top:20px; background-color: crimson;">Reset</button>
+
+  <script>
+     
+    function setCookie(name, value, days) {
+      const d = new Date();
+      d.setTime(d.getTime() + days * 24 * 60 * 60 * 1000);
+      document.cookie = `${name}=${value};expires=${d.toUTCString()};path=/`;
+    }
+
+    function getCookie(name) {
+      const value = `; ${document.cookie}`;
+      const parts = value.split(`; ${name}=`);
+      if (parts.length === 2) return parts.pop().split(";").shift();
+    }
+
+    function deleteCookie(name) {
+      document.cookie = `${name}=;expires=Thu, 01 Jan 1970 00:00:00 UTC;path=/;`;
+    }
+
+ 
+    let likes = parseInt(getCookie("likes")) || 0;
+    let dislikes = parseInt(getCookie("dislikes")) || 0;
+    let userVoted = getCookie("userVoted");
+    let comments = JSON.parse(getCookie("comments") || "[]");
+
+    const likeCount = document.getElementById("likeCount");
+    const dislikeCount = document.getElementById("dislikeCount");
+    const commentList = document.getElementById("commentList");
+
+    likeCount.textContent = likes;
+    dislikeCount.textContent = dislikes;
+ 
+    function displayComments() {
+      commentList.innerHTML = "";
+      comments.forEach(c => {
+        const li = document.createElement("li");
+        li.textContent = c;
+        commentList.appendChild(li);
+      });
+    }
+    displayComments();
+
+  
+    document.getElementById("likeBtn").addEventListener("click", () => {
+      if (!userVoted) {
+        likes++;
+        likeCount.textContent = likes;
+        setCookie("likes", likes, 7);
+        userVoted = "like";
+        setCookie("userVoted", userVoted, 7);
+      } else {
+        alert("You already voted!");
+      }
+    });
+
+ 
+    document.getElementById("dislikeBtn").addEventListener("click", () => {
+      if (!userVoted) {
+        dislikes++;
+        dislikeCount.textContent = dislikes;
+        setCookie("dislikes", dislikes, 7);
+        userVoted = "dislike";
+        setCookie("userVoted", userVoted, 7);
+      } else {
+        alert("You already voted!");
+      }
+    });
+
+ 
+    document.getElementById("submitComment").addEventListener("click", () => {
+      const input = document.getElementById("commentInput");
+      const comment = input.value.trim();
+
+      if (comment === "") {
+        alert("Please enter a comment!");
+        return;
+      }
+
+      const userCommented = getCookie("userCommented");
+      if (userCommented) {
+        alert("You already commented!");
+        return;
+      }
+
+      comments.push(comment);
+      setCookie("comments", JSON.stringify(comments), 7);
+      setCookie("userCommented", "true", 7);
+      displayComments();
+      input.value = "";
+    });
+ 
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      deleteCookie("likes");
+      deleteCookie("dislikes");
+      deleteCookie("userVoted");
+      deleteCookie("comments");
+      deleteCookie("userCommented");
+
+      likes = 0;
+      dislikes = 0;
+      comments = [];
+      userVoted = null; 
+      likeCount.textContent = 0;
+      dislikeCount.textContent = 0;
+      commentList.innerHTML = "";
+
+      alert("All data has been reset! You can vote and comment again.");
+    });
+  </script>
+</body>
+</html>
